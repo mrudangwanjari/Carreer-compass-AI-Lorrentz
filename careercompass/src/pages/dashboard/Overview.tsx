@@ -21,11 +21,12 @@ const domainData = [
 export default function Overview() {
   const navigate  = useNavigate()
   const { status, resume } = useResume()
-  const { jobs, loading }  = useJobs()
+  const { jobs, loading, dataSource }  = useJobs()
   const hasParsed = status === 'done' && resume !== null
 
-  const topJobs       = jobs.slice(0, 4)
+  const topJobs        = jobs.slice(0, 4)
   const excellentCount = jobs.filter(j => j.match_score >= 85).length
+  const isLive         = dataSource === 'lorentzfm'
 
   return (
     <div className="space-y-6 max-w-7xl">
@@ -66,7 +67,7 @@ export default function Overview() {
       {/* Stats row — live from JobsContext */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { icon: Briefcase,    label: 'Job Matches',      value: String(jobs.length),       sub: `${excellentCount} excellent`,  color: 'text-brand-400',   bg: 'bg-brand-500/10', href: '/dashboard/jobs'      },
+          { icon: Briefcase,    label: 'Job Matches',      value: String(jobs.length),       sub: isLive ? `${excellentCount} excellent · Live` : `${excellentCount} excellent`,  color: 'text-brand-400',   bg: 'bg-brand-500/10', href: '/dashboard/jobs'      },
           { icon: BookOpen,     label: 'Courses Found',    value: '23',                       sub: '8 recommended',                color: 'text-emerald-400', bg: 'bg-emerald-500/10', href: '/dashboard/courses'   },
           { icon: FlaskConical, label: 'Research Domains', value: '5',                        sub: 'Active matches',               color: 'text-accent-400',  bg: 'bg-accent-500/10', href: '/dashboard/research'  },
           { icon: TrendingUp,   label: 'Best Match',       value: jobs[0] ? `${jobs[0].match_score}%` : '—', sub: jobs[0]?.company_name ?? 'Upload resume', color: 'text-amber-400', bg: 'bg-amber-500/10', href: '/dashboard/analytics' },

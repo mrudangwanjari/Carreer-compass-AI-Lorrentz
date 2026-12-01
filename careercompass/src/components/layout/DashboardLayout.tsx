@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { Bell, Search, ChevronDown, Menu, X } from 'lucide-react'
+import { Bell, Search, ChevronDown, Menu, X, Zap, WifiOff } from 'lucide-react'
 import { Sidebar } from './Sidebar'
 import { useAuth } from '../../context/AuthContext'
+import { useJobs } from '../../context/JobsContext'
 import clsx from 'clsx'
 
 const crumbMap: Record<string, string> = {
@@ -20,8 +21,10 @@ export function DashboardLayout() {
   const [collapsed,    setCollapsed]    = useState(false)
   const [mobileOpen,   setMobileOpen]   = useState(false)
   const location = useLocation()
-  const { user } = useAuth()
+  const { user }                       = useAuth()
+  const { dataSource, loading: jobsLoading, queryMs } = useJobs()
   const pageTitle = crumbMap[location.pathname] ?? 'Dashboard'
+  const isLive = dataSource === 'lorentzfm'
 
   return (
     <div className="min-h-screen bg-[#080810] flex">
@@ -67,6 +70,29 @@ export function DashboardLayout() {
                 </>
               )}
             </div>
+          </div>
+
+          {/* LorentzFM sync status indicator */}
+          <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/4 border border-white/8 text-xs shrink-0">
+            {jobsLoading ? (
+              <>
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                <span className="text-amber-400">Syncing…</span>
+              </>
+            ) : isLive ? (
+              <>
+                <Zap size={11} className="text-emerald-400" />
+                <span className="text-emerald-400 font-medium">LorentzFM</span>
+                {queryMs !== null && (
+                  <span className="text-slate-500">{queryMs.toFixed(0)}ms</span>
+                )}
+              </>
+            ) : (
+              <>
+                <WifiOff size={11} className="text-amber-400" />
+                <span className="text-amber-400">Demo mode</span>
+              </>
+            )}
           </div>
 
           {/* Search */}
